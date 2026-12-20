@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SG2 Revision Units 3-5 – Muhammad</title>
+<style>
+  :root{
+    --bg:#f4f1fb; --card:#ffffff; --ink:#1f1b2e; --muted:#6b6780;
+    --pink:#d6247a; --violet:#6a3df0; --teal:#0f9d8a; --amber:#f2a516;
+    --ok:#16a34a; --okbg:#e7f8ee; --bad:#dc2626; --badbg:#fdecec; --line:#e4e0f0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);
+       display:flex;flex-direction:column;min-height:100vh}
+  header{background:linear-gradient(120deg,var(--violet),var(--pink));color:#fff;padding:14px 22px 0}
+  .top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:22px;letter-spacing:.3px}
+  .brand small{display:block;font-weight:500;font-size:13px;opacity:.85}
+  .units{display:flex;gap:8px;margin-left:auto}
+  .unitbtn{border:0;border-radius:12px;padding:10px 16px;font-weight:600;font-size:16px;font-family:inherit;cursor:pointer;
+           background:rgba(255,255,255,.18);color:#fff;transition:.2s}
+  .unitbtn.on{background:#fff;color:var(--violet)}
+  .unitbtn span{display:block;font-size:12px;font-weight:500;opacity:.85}
+  .score{background:rgba(255,255,255,.2);border-radius:12px;padding:8px 14px;font-weight:700;font-size:18px;white-space:nowrap}
+  .secs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 0;scrollbar-width:thin}
+  .sec{flex:0 0 auto;border:0;border-radius:10px 10px 0 0;padding:9px 14px;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer;
+       background:rgba(255,255,255,.14);color:#fff}
+  .sec.on{background:var(--bg);color:var(--violet)}
+  .sec .n{font-weight:500;opacity:.75;margin-left:4px}
+  main{flex:1;display:flex;justify-content:center;padding:26px 18px 10px}
+  .card{background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(60,40,120,.10);width:min(1000px,100%);
+        padding:28px 34px 30px;position:relative;animation:pop .35s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .meta{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .tag{background:#efe9ff;color:var(--violet);font-weight:700;font-size:13px;border-radius:8px;padding:4px 10px;text-transform:uppercase;letter-spacing:.5px}
+  .tag.v{background:#ffe8f2;color:var(--pink)}
+  .count{color:var(--muted);font-weight:600;font-size:14px;margin-left:auto}
+  .instr{font-size:17px;color:var(--muted);margin:2px 0 18px;font-weight:600}
+  .q{font-size:30px;line-height:1.55;font-weight:600;margin:0 0 22px}
+  .q u{text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--pink)}
+  .blank{display:inline-block;min-width:110px;border-bottom:3px dashed #b9b2d6;text-align:center;color:transparent;padding:0 6px;line-height:1.2}
+  .blank.fill{color:var(--ok);border-bottom-color:var(--ok);border-bottom-style:solid}
+  .blank.fill .wrong{color:var(--bad);text-decoration:line-through;font-size:.75em;margin-right:6px}
+  .partlbl{font-size:14px;color:var(--muted);font-weight:700;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+  .opts{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:10px}
+  .opt{border:3px solid var(--line);background:#fbfaff;border-radius:18px;padding:18px 34px;font-weight:700;font-size:32px;font-family:inherit;
+       cursor:pointer;color:var(--ink);transition:.15s;min-width:150px}
+  .opt:hover:not(:disabled){border-color:var(--violet);transform:translateY(-2px)}
+  .opt:disabled{cursor:default}
+  .opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+  .opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .opt.dim{opacity:.45}
+  .pic{display:flex;justify-content:center;margin:0 0 18px}
+  .pic img{max-height:240px;max-width:100%;border-radius:16px;border:2px solid var(--line);padding:8px;background:#fff}
+  input.w{font-weight:700;font-size:30px;font-family:inherit;border:0;border-bottom:3px solid #b9b2d6;background:#f8f6ff;border-radius:8px 8px 0 0;
+          padding:4px 10px;color:var(--violet);outline:none;min-width:140px}
+  input.w:focus{border-bottom-color:var(--violet)}
+  input.w.big{width:100%;font-size:30px;padding:12px 14px;margin-bottom:6px}
+  input.w.ok{border-bottom-color:var(--ok);color:var(--ok);background:var(--okbg)}
+  input.w.bad{border-bottom-color:var(--bad);color:var(--bad);background:var(--badbg)}
+  .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn{border:0;border-radius:12px;padding:14px 26px;font-weight:700;font-size:21px;font-family:inherit;cursor:pointer}
+  .btn.check{background:var(--violet);color:#fff}
+  .btn.show{background:#fff4dc;color:#9a6400}
+  .btn:disabled{opacity:.4;cursor:default}
+  .explain{margin-top:22px;border-radius:16px;padding:18px 22px;background:#f2fbf8;border:2px solid #bfe9de;animation:pop .35s ease}
+  .explain.badx{background:#fff7f0;border-color:#f6d2b3}
+  .explain .res{font-weight:800;font-size:20px;margin-bottom:8px}
+  .explain .ans{font-size:22px;font-weight:700;color:var(--teal);margin-bottom:10px}
+  .explain .why{font-size:21px;line-height:1.8;direction:rtl;text-align:right;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+  .explain .why b{unicode-bidi:isolate}
+  .explain .lbl{display:block;font-size:15px;color:#6b6780;font-weight:700;margin-bottom:4px}
+  .explain .why b{color:var(--pink)}
+  .explain ul{margin:6px 0 0;padding:0 22px 0 0}
+  .explain li{margin:4px 0}
+  /* matching */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:14px 40px}
+  .col{display:flex;flex-direction:column;gap:12px}
+  .mi{border:3px solid var(--line);background:#fbfaff;border-radius:16px;padding:16px 20px;font-weight:700;font-size:26px;font-family:inherit;
+      cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;color:var(--ink)}
+  .mi .dot{width:38px;height:38px;border-radius:50%;flex:0 0 38px;display:grid;place-items:center;color:#fff;font-size:19px;background:#d7d2ea}
+  .mi.sel{border-color:var(--violet);box-shadow:0 0 0 3px #e3dbff}
+  .mi.ok{border-color:var(--ok);background:var(--okbg)}
+  .mi.bad{border-color:var(--bad);background:var(--badbg)}
+  .hint{font-size:15px;color:var(--muted);margin:-6px 0 14px}
+  footer{display:flex;align-items:center;gap:14px;justify-content:center;padding:6px 18px 22px}
+  .nav{border:0;border-radius:14px;padding:13px 26px;font-weight:700;font-size:18px;font-family:inherit;cursor:pointer;background:#fff;color:var(--violet);
+       box-shadow:0 4px 14px rgba(60,40,120,.1)}
+  .nav.next{background:var(--violet);color:#fff}
+  .nav:disabled{opacity:.35;cursor:default}
+  .bar{flex:1;max-width:520px;height:10px;background:#e3def3;border-radius:10px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--violet));width:0;transition:.4s}
+  .reset{position:fixed;right:14px;bottom:12px;border:0;background:transparent;color:var(--muted);font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;text-decoration:underline}
+  .done{text-align:center;padding:30px 10px}
+  .done h2{font-size:34px;margin:0 0 8px;color:var(--violet)}
+  .done p{font-size:20px;color:var(--muted);margin:6px 0}
+  .done .big{font-size:64px;font-weight:800;color:var(--pink);margin:12px 0}
+  .confetti{position:fixed;top:-20px;width:10px;height:16px;border-radius:2px;pointer-events:none;animation:fall 1.6s linear forwards;z-index:9}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+  @media (max-width:700px){
+    .q{font-size:24px}.opt{font-size:24px;padding:14px 22px;min-width:110px}.mi{font-size:21px}.card{padding:20px}
+    .match{grid-template-columns:1fr;gap:10px}.units{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">Good luck, Muhammad! 🌟 · SG2 Revision<small>Units 3, 4 &amp; 5 — one question at a time with Arabic explanations · مراجعة مع شرح بالعربي</small></div>
+    <div class="units" id="units"></div>
+    <div class="score" id="score"></div>
+  </div>
+  <div class="secs" id="secs"></div>
+</header>
+<main><div class="card" id="card"></div></main>
+<footer>
+  <button class="nav" id="prev">← Back</button>
+  <div class="bar"><i id="bar"></i></div>
+  <button class="nav next" id="next">Next →</button>
+</footer>
+<button class="reset" id="reset">Start again</button>
+
+<script>
+/* ---------- helpers to write the questions ---------- */
+const mc  = (q, o, a, why, extra={}) => ({t:'mc', q, parts:[{o, a}], why, ...extra});
+const mc2 = (q, p1, p2, why) => ({t:'mc', q, parts:[{o:p1[0], a:p1[1]}, {o:p2[0], a:p2[1]}], why});
+const wr  = (q, blanks, show, why) => ({t:'wr', q, blanks, show, why});
+const pic = (img, o, a, why) => ({t:'mc', img, q:'', parts:[{o, a}], why});
+const odd = (o, a, why) => ({t:'mc', q:'', parts:[{o, a}], why});
+const match = (left, right, a, why) => ({t:'match', left, right, a, why});
+
+const W = (q, show, re, why) => ({t:'wr', q, blanks:[[show]], show, re, why});
+
+const UNITS = [
+{ id:'u3', name:'Unit 3', theme:"Who's Who?", sections:[
+  { name:"Choose", kind:'g', instr:"Choose the correct answer.", items:[
+    mc("Omar ___ at a hospital.", ["work","works","working"], 1, "<b>Omar</b> شخص واحد (هو) والجملة في المضارع البسيط ← نضيف <b>s</b> للفعل: Omar <b>works</b>."),
+    mc("My uncle is a writer. He ___ history books.", ["write","writes","writing"], 1, "<b>He</b> = هو ← في المضارع البسيط نضيف <b>s</b>: He <b>writes</b>. (writing تحتاج is قبلها)."),
+    mc("They ___ read the story.", ["doesn't","aren't","don't"], 2, "النفي في المضارع البسيط: مع <b>I / you / we / they</b> نستخدم <b>don't</b>، ومع <b>he / she / it</b> نستخدم doesn't. هنا They ← <b>don't</b>."),
+    mc("A doctor is someone ___ treats sick people.", ["who","which","where"], 0, "<b>who</b> للإنسان، <b>which</b> للأشياء، <b>where</b> للمكان. الدكتور إنسان ← <b>who</b>."),
+    mc("My father bought a car ___ is a BMW.", ["who","which","where"], 1, "السيارة <b>شيء</b> وليست إنسانًا ← <b>which</b>."),
+    mc("A journalist is someone ___ writes for a newspaper.", ["where","which","who"], 2, "الصحفي (journalist) إنسان ← <b>who</b>."),
+  ]},
+  { name:"Correct", kind:'g', instr:"Correct the underlined word. Write the correct word.", items:[
+    wr("You <u>watches</u> TV every day. → ___", [["watch"]], "watch", "مع <b>You</b> لا نضيف s للفعل. الـ s فقط مع he / she / it ← You <b>watch</b> TV every day."),
+    wr("Salem <u>don't</u> eat late at night. → ___", [["doesn't","does not"]], "doesn't", "<b>Salem</b> = هو ← النفي يكون بـ <b>doesn't</b>: Salem <b>doesn't</b> eat late at night."),
+  ]},
+  { name:"Make a question", kind:'g', instr:"Make a question. Write the whole question.", items:[
+    W("Khalid works in a bank.  (Where …?)", "Where does Khalid work?", /^where does khalid work( in)?$/, "السؤال في المضارع البسيط مع هو: <b>Where + does + الفاعل + الفعل بدون s</b> ← <b>Where does Khalid work?</b> (الـ s راحت من works لأن does أخذتها)."),
+    W("Ali plays football after school.  (When …?)", "When does Ali play football?", /^when does ali play football$/, "نسأل عن الوقت (after school) بـ <b>When</b>: When + <b>does</b> + Ali + <b>play</b> (بدون s) + football?"),
+  ]},
+  { name:"Yes/No question", kind:'g', instr:"Make a Yes / No question.", items:[
+    W("Noura speaks English.", "Does Noura speak English?", /^does noura speak english$/, "سؤال Yes/No يبدأ بـ <b>Does</b> مع هو/هي، والفعل يرجع بدون s: <b>Does Noura speak English?</b>"),
+  ]},
+  { name:"Negative", kind:'g', instr:"Give the negative.", items:[
+    W("We write the H.W.", "We don't write the H.W.", /^we (don't|do not) write (the )?(h w|hw|homework)$/, "مع <b>We</b> النفي يكون بـ <b>don't</b> قبل الفعل: We <b>don't</b> write the H.W."),
+  ]},
+  { name:"Jobs", kind:'v', instr:"Choose the correct job.", items:[
+    mc("___ helps customers on the phone.", ["call center agent","doctor","teacher"], 0, "<b>call center agent</b> = موظف خدمة العملاء اللي يرد على الهاتف ويساعد العملاء."),
+    mc("A ___ arranges trips.", ["nurse","travel agent","graphic designer"], 1, "<b>travel agent</b> = وكيل سفر، يرتّب الرحلات والحجوزات."),
+    mc("A ___ takes care of sick people.", ["policeman","director","nurse"], 2, "<b>nurse</b> = ممرض/ممرضة، يعتني بالمرضى."),
+    mc("A ___ sells things to customers.", ["salesperson","actor","driver"], 0, "<b>salesperson</b> = بائع، يبيع الأشياء للزبائن (sell = يبيع)."),
+  ]},
+  { name:"Missing letters", kind:'v', instr:"Choose the missing letter.", items:[
+    mc("👷 en___ineer", ["g","j","d"], 0, "<b>engineer</b> = مهندس. تُكتب بحرف <b>g</b>: en-<b>g</b>-ineer."),
+    mc("👨‍✈️ pi___ot", ["l","r","n"], 0, "<b>pilot</b> = طيّار. الحرف الناقص <b>l</b>: pi-<b>l</b>-ot."),
+    mc("👨‍🍳 che___", ["f","v","ff"], 0, "<b>chef</b> = طبّاخ (شيف). تنتهي بحرف <b>f</b> واحد."),
+    mc("🦷 de___tist", ["n","m","s"], 0, "<b>dentist</b> = طبيب أسنان. الحرف الناقص <b>n</b>: de-<b>n</b>-tist."),
+  ]},
+]},
+{ id:'u4', name:'Unit 4', theme:"Favorite Pastimes", sections:[
+  { name:"Choose", kind:'g', instr:"Choose the correct answer.", items:[
+    mc("How often ___ you work out?", ["do","does","is"], 0, "<b>How often</b> = كم مرة. مع <b>you</b> نستخدم <b>do</b> (does فقط مع he / she / it)."),
+    mc("He knows how to ___ a plane.", ["flying","flies","fly"], 2, "بعد <b>to</b> يأتي الفعل في أصله بدون إضافات: how to <b>fly</b>."),
+    mc("Ali usually ___ French classes.", ["take","takes","taking"], 1, "<b>usually</b> ظرف تكرار ← مضارع بسيط، و<b>Ali</b> = هو ← نضيف s: <b>takes</b>."),
+    mc("They like ___ videogames.", ["play","plays","playing"], 2, "بعد <b>like / love / enjoy</b> نستخدم الفعل + <b>ing</b>: They like <b>playing</b>."),
+    mc("I prefer to ___ coffee.", ["drinks","drinking","drink"], 2, "بعد <b>to</b> الفعل يكون في أصله: prefer to <b>drink</b>."),
+    mc("They sometimes ___ in food courts.", ["eat","ate","eats"], 0, "<b>sometimes</b> ← مضارع بسيط، و<b>They</b> لا يأخذ s ← <b>eat</b>. (ate ماضي)."),
+  ]},
+  { name:"Correct", kind:'g', instr:"Correct the underlined word. Write the correct word.", items:[
+    wr("Sara enjoys <u>read</u> stories. → ___", [["reading"]], "reading", "بعد <b>enjoy</b> يأتي الفعل + <b>ing</b> دائمًا ← Sara enjoys <b>reading</b> stories."),
+    wr("I'd love to <u>travelled</u> around the world. → ___", [["travel"]], "travel", "<b>I'd love to</b> بعدها الفعل في أصله (لا ماضي ولا ing) ← I'd love to <b>travel</b>."),
+  ]},
+  { name:"Adverbs", kind:'g', instr:"Rewrite the sentence. Put the adverb of frequency in the correct place.", items:[
+    W("Jamal is late for school.  (always)", "Jamal is always late for school.", /^jamal is always late for school$/, "ظرف التكرار يأتي <b>بعد</b> فعل <b>is / am / are</b>: Jamal is <b>always</b> late for school."),
+    W("They hang out with other people.  (never)", "They never hang out with other people.", /^they never hang out with other people$/, "مع الأفعال العادية (hang out) ظرف التكرار يأتي <b>قبل</b> الفعل: They <b>never</b> hang out …"),
+  ]},
+  { name:"Reorder", kind:'g', instr:"Put the words in the correct order.", items:[
+    W("sometimes / She / dinner / cooks", "She sometimes cooks dinner.", /^she sometimes cooks dinner$/, "الترتيب: الفاعل + ظرف التكرار + الفعل + المفعول ← <b>She sometimes cooks dinner.</b>"),
+    W("seldom / watches TV / Ahmad", "Ahmad seldom watches TV.", /^ahmad seldom watches tv$/, "<b>seldom</b> = نادرًا، ويأتي قبل الفعل: <b>Ahmad seldom watches TV.</b>"),
+  ]},
+  { name:"Opposites", kind:'v', instr:"Write the opposite.", items:[
+    wr("unusual ≠ ___", [["usual","normal","common","ordinary"]], "usual", "<b>unusual</b> = غير عادي، وعكسها نحذف <b>un</b> ← <b>usual</b> = عادي."),
+    wr("exciting ≠ ___", [["boring","dull"]], "boring", "<b>exciting</b> = مثير وممتع، وعكسها <b>boring</b> = ممل."),
+    wr("dangerous ≠ ___", [["safe"]], "safe", "<b>dangerous</b> = خطير، وعكسها <b>safe</b> = آمن."),
+  ]},
+  { name:"Odd word", kind:'v', instr:"Which word is the odd one out?", items:[
+    odd(["work out","exercise","cook"], 2, "<b>work out</b> و<b>exercise</b> معناهما يتمرّن (رياضة)، أما <b>cook</b> = يطبخ ← هي المختلفة."),
+    odd(["painting","studying","drawing"], 1, "<b>painting</b> و<b>drawing</b> هوايات فنية (رسم وتلوين)، أما <b>studying</b> = مذاكرة وليست هواية."),
+    odd(["can't stand","enjoy","love"], 0, "<b>enjoy</b> و<b>love</b> للحب والإعجاب، أما <b>can't stand</b> = لا أطيق ← معناها سلبي."),
+    odd(["hang out","pray","travel"], 1, "<b>hang out</b> (يخرج مع أصحابه) و<b>travel</b> (يسافر) أنشطة وقت فراغ، أما <b>pray</b> = يصلّي وهي عبادة وليست هواية."),
+  ]},
+  { name:"Missing letter", kind:'v', instr:"Choose the missing letter.", items:[
+    mc("Skateboarding is an exciting hob___y.", ["b","k","y"], 0, "<b>hobby</b> = هواية، وتُكتب بحرفين <b>b</b>: ho-<b>bb</b>-y."),
+    mc("What's your favorite pas___ime?", ["f","d","t"], 2, "<b>pastime</b> = هواية / شيء تقضي فيه وقتك (pass + time) ← الحرف <b>t</b>."),
+    mc("The ___hotographer knows how to take photos.", ["p","s","z"], 0, "<b>photographer</b> = مصوّر. صوت (ف) هنا يُكتب <b>ph</b> ← الحرف الناقص <b>p</b>."),
+    mc("Aero___odels can even perform aerobatics in the sky!", ["i","m","o"], 1, "<b>aeromodels</b> = طائرات صغيرة (نماذج طائرات) ← aero + <b>m</b>odels."),
+  ]},
+]},
+{ id:'u5', name:'Unit 5', theme:"Is There Any Ice Cream?", sections:[
+  { name:"Choose", kind:'g', instr:"Choose the correct answer.", items:[
+    mc("I would like ___ cup of coffee.", ["a","an","some"], 0, "<b>cup</b> يبدأ بحرف ساكن (c) ← <b>a</b> cup. (an قبل الحروف المتحركة a e i o u)."),
+    mc("There are ___ burgers.", ["some","any","a"], 0, "جملة <b>مثبتة</b> وجمع (burgers) ← <b>some</b>. (any للنفي والسؤال، و a للمفرد)."),
+    mc("We don't like the soup. It's ___ salty.", ["too","enough","many"], 0, "<b>too</b> + صفة = أكثر من اللازم (شيء سلبي): الشوربة <b>too salty</b> = مالحة زيادة."),
+    mc("The tea is hot ___. I can drink it.", ["too","enough","much"], 1, "<b>enough</b> = كافٍ وتأتي <b>بعد</b> الصفة: hot <b>enough</b>."),
+    mc("I don't have ___ time to cook dinner.", ["too","many","enough"], 2, "<b>enough</b> تأتي <b>قبل</b> الاسم: <b>enough</b> time = وقت كافٍ."),
+    mc("It's difficult to study when there's too ___ noise outside.", ["many","much","some"], 1, "<b>noise</b> اسم لا يُعدّ ← <b>too much</b>. (too many مع الأشياء المعدودة)."),
+  ]},
+  { name:"Correct", kind:'g', instr:"Correct the underlined word. Write the correct word.", items:[
+    wr("Omar has too <u>much</u> friends. → ___", [["many"]], "many", "<b>friends</b> جمع يُعدّ ← نستخدم <b>many</b>: too <b>many</b> friends. (much للأشياء التي لا تُعدّ)."),
+    wr("I don't have <u>too</u> money to buy this watch. → ___", [["enough"]], "enough", "المعنى: ما عندي <b>فلوس كافية</b> ← <b>enough</b> money."),
+    wr("Ahmad eats <u>a</u> orange. → ___", [["an"]], "an", "<b>orange</b> تبدأ بحرف متحرك (o) ← <b>an</b> orange."),
+    wr("Are there <u>some</u> eggs? → ___", [["any"]], "any", "في <b>السؤال</b> نستخدم <b>any</b> وليس some: Are there <b>any</b> eggs?"),
+  ]},
+  { name:"Make a question", kind:'g', instr:"Make a question.", items:[
+    W("There are some cookies.", "Are there any cookies?", /^are there any cookies$/, "نقلب <b>There are</b> إلى <b>Are there</b>، ونغيّر <b>some</b> إلى <b>any</b> ← Are there any cookies?"),
+    W("There is some juice.", "Is there any juice?", /^is there any juice$/, "<b>There is</b> ← <b>Is there</b>، و<b>some</b> ← <b>any</b>: Is there any juice?"),
+  ]},
+  { name:"Answer", kind:'g', instr:"Complete the short answer.", items:[
+    W("Is there any milk?  No, …", "No, there isn't.", /^(no )?there (isn't|is not)( any milk)?$/, "السؤال بـ <b>Is there</b> ← الجواب بالنفي: <b>No, there isn't.</b>"),
+    W("Are there any fries?  Yes, …", "Yes, there are.", /^(yes )?there are( some fries)?$/, "السؤال بـ <b>Are there</b> ← الجواب بالإثبات: <b>Yes, there are.</b>"),
+  ]},
+  { name:"Count / Noncount", kind:'g', instr:"Is the noun Count (C) or Noncount (N)?", items:[
+    mc("water", ["C – count","N – noncount"], 1, "<b>water</b> = ماء، لا نقدر نعدّه (ما نقول two waters) ← <b>N</b>."),
+    mc("sugar", ["C – count","N – noncount"], 1, "<b>sugar</b> = سكر، لا يُعدّ ← <b>N</b>."),
+    mc("books", ["C – count","N – noncount"], 0, "<b>books</b> = كتب، نقدر نعدّها (one book, two books) ← <b>C</b>."),
+    mc("tomatoes", ["C – count","N – noncount"], 0, "<b>tomatoes</b> = طماطم، تُعدّ (one tomato, two tomatoes) ← <b>C</b>."),
+    mc("pasta", ["C – count","N – noncount"], 1, "<b>pasta</b> = مكرونة، لا تُعدّ ← <b>N</b>."),
+    mc("carrots", ["C – count","N – noncount"], 0, "<b>carrots</b> = جزر، يُعدّ ← <b>C</b>. (أي كلمة جمع بـ s تكون C)."),
+  ]},
+  { name:"Missing letter", kind:'v', instr:"Choose the missing letter.", items:[
+    mc("🦐 shri___p", ["m","n","b"], 0, "<b>shrimp</b> = روبيان / جمبري ← الحرف الناقص <b>m</b>."),
+    mc("🥩 s___eak", ["t","p","h"], 0, "<b>steak</b> = شريحة لحم ← الحرف الناقص <b>t</b>."),
+    mc("🥣 ___oup", ["s","c","z"], 0, "<b>soup</b> = شوربة ← تبدأ بحرف <b>s</b>."),
+    mc("🥪 san___wich", ["d","t","b"], 0, "<b>sandwich</b> = ساندويتش ← الحرف الناقص <b>d</b> (لا يُنطق بوضوح لكنه مكتوب)."),
+  ]},
+  { name:"Odd word", kind:'v', instr:"Which word is the odd one out?", items:[
+    odd(["ice cream","juice","potatoes"], 2, "<b>ice cream</b> (حلى) و<b>juice</b> (مشروب) أشياء حلوة، أما <b>potatoes</b> = بطاطس وهي خضار."),
+    odd(["oranges","oil","eggs"], 1, "<b>oranges</b> و<b>eggs</b> أشياء تُعدّ (جمع)، أما <b>oil</b> = زيت لا يُعدّ ← المختلفة."),
+    odd(["dessert","banana","sweet"], 1, "<b>dessert</b> و<b>sweet</b> كلاهما = حلويات، أما <b>banana</b> = موز وهو فاكهة."),
+    odd(["flower","beverages","drinks"], 0, "<b>beverages</b> و<b>drinks</b> معناهما مشروبات، أما <b>flower</b> = وردة وليست طعامًا."),
+  ]},
+  { name:"Unscramble", kind:'v', instr:"Unscramble the food word.", items:[
+    wr("eeffoc → ___", [["coffee"]], "coffee", "<b>coffee</b> = قهوة (فيها ff و ee)."),
+    wr("klim → ___", [["milk"]], "milk", "<b>milk</b> = حليب."),
+    wr("tapsa → ___", [["pasta"]], "pasta", "<b>pasta</b> = مكرونة."),
+    wr("crie → ___", [["rice"]], "rice", "<b>rice</b> = رز."),
+  ]},
+]},
+];
+
+const ltr = s => s.replace(/<b>/g, '\u0001').replace(/<\/b>/g, '\u0002').replace(/\u0001?[A-Za-z](?:[A-Za-z0-9 '’\/\-…,.:?!()+\u0001\u0002])*/g, m => {
+  let core = m.replace(/[\s,:(\u0001]+$/, '');
+  if ((core.match(/\u0001/g) || []).length !== (core.match(/\u0002/g) || []).length) return m;
+  if ((core.match(/\(/g) || []).length !== (core.match(/\)/g) || []).length) return m;
+  return '<span dir="ltr">' + core + '</span>' + m.slice(core.length);
+}).replace(/\u0001/g, '<b>').replace(/\u0002/g, '</b>');
+
+/* ---------- state ---------- */
+const KEY = 'sg2-rev-u345-muhammad';
+let S = JSON.parse(localStorage.getItem(KEY) || 'null') || {u:0, i:Object.fromEntries(UNITS.map(U => [U.id, 0])), r:{}};
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const flat = UNITS.map(U => U.sections.flatMap((s, si) => s.items.map((it, k) => ({...it, sec:s, si, k, id:U.id+'-'+si+'-'+k}))));
+const unit = () => UNITS[S.u];
+const list = () => flat[S.u];
+const cur = () => list()[S.i[unit().id]];
+const rec = id => (S.r[id] ||= {});
+const norm = s => s.toLowerCase().replace(/[’`]/g,"'").replace(/[.,!?;:"]/g,' ').replace(/\s+/g,' ').trim();
+const $ = id => document.getElementById(id);
+
+function renderTop(){
+  $('units').innerHTML = UNITS.map((U, n) =>
+    `<button class="unitbtn ${n===S.u?'on':''}" data-u="${n}">${U.name}<span>${U.theme}</span></button>`).join('');
+  const L = list(), U = unit();
+  const answered = L.filter(x => S.r[x.id]?.done).length;
+  const right = L.filter(x => S.r[x.id]?.right).length;
+  $('score').textContent = `⭐ ${right} / ${answered || 0}`;
+  const pos = S.i[U.id];
+  $('secs').innerHTML = U.sections.map((s, si) => {
+    const its = L.filter(x => x.si === si), d = its.filter(x => S.r[x.id]?.done).length;
+    const on = L[pos] && L[pos].si === si;
+    return `<button class="sec ${on?'on':''}" data-s="${si}">${s.kind==='v'?'📘':'✏️'} ${s.name}<span class="n">${d}/${its.length}</span></button>`;
+  }).join('');
+  $('bar').style.width = (100 * answered / L.length) + '%';
+  $('prev').disabled = pos === 0;
+  $('next').textContent = pos >= L.length - 1 ? 'Finish ✓' : 'Next →';
+  $('next').disabled = pos >= L.length;
+}
+
+function render(){
+  renderTop();
+  const L = list(), pos = S.i[unit().id];
+  if (pos >= L.length) return renderDone();
+  const it = cur(), r = rec(it.id);
+  const secItems = L.filter(x => x.si === it.si);
+  let h = `<div class="meta"><span class="tag ${it.sec.kind==='v'?'v':''}">${it.sec.kind==='v'?'Vocabulary':'Grammar'} · ${it.sec.name}</span>
+           <span class="count">Question ${it.k+1} of ${secItems.length}</span></div>
+           <div class="instr">${it.sec.instr}</div>`;
+  if (it.t === 'mc') h += renderMC(it, r);
+  if (it.t === 'wr') h += renderWR(it, r);
+  if (it.t === 'match') h += renderMatch(it, r);
+  if (r.done) h += explain(it, r);
+  $('card').innerHTML = h;
+  $('card').style.animation = 'none'; $('card').offsetHeight; $('card').style.animation = '';
+  bindCard(it, r);
+}
+
+/* ----- multiple choice ----- */
+function renderMC(it, r){
+  r.p ||= [];
+  let h = '';
+  if (it.img) h += `<div class="pic"><img src="${it.img}" alt="picture"></div>`;
+  if (it.q){
+    let k = 0;
+    h += `<p class="q">${it.q.replace(/___/g, () => {
+      const n = k++, part = it.parts[n], pick = r.p[n];
+      if (pick === undefined && !r.shown) return `<span class="blank">______</span>`;
+      const good = part.o[part.a];
+      const wrong = pick !== undefined && pick !== part.a ? `<span class="wrong">${part.o[pick]}</span>` : '';
+      return `<span class="blank fill">${wrong}${good}</span>`;
+    })}</p>`;
+  }
+  it.parts.forEach((part, n) => {
+    if (it.parts.length > 1) h += `<div class="partlbl">Blank ${n+1}</div>`;
+    const pick = r.p[n], closed = pick !== undefined || r.shown;
+    h += `<div class="opts">` + part.o.map((o, j) => {
+      let c = '';
+      if (closed){ if (j === part.a) c = 'ok'; else if (j === pick) c = 'bad'; else c = 'dim'; }
+      return `<button class="opt ${c}" data-p="${n}" data-j="${j}" ${closed?'disabled':''}>${o}</button>`;
+    }).join('') + `</div>`;
+  });
+  if (!r.done) h += `<div class="actions"><button class="btn show" id="showBtn">👀 Show answer</button></div>`;
+  return h;
+}
+
+/* ----- writing ----- */
+function renderWR(it, r){
+  r.v ||= [];
+  const inline = it.q.includes('___');
+  let k = 0, h;
+  const inp = (n, big) => {
+    const cls = r.done ? (r.ok?.[n] ? 'ok' : 'bad') : '';
+    return `<input class="w ${big?'big':''} ${cls}" data-n="${n}" value="${(r.v[n]||'').replace(/"/g,'&quot;')}" ${r.done?'disabled':''} autocomplete="off" spellcheck="false" placeholder="${big?'Type your answer…':''}">`;
+  };
+  if (inline) h = `<p class="q">${it.q.replace(/___/g, () => inp(k++, false))}</p>`;
+  else h = `<p class="q">${it.q}</p>` + inp(0, true);
+  if (!r.done) h += `<div class="actions"><button class="btn check" id="checkBtn">✔ Check</button><button class="btn show" id="showBtn">👀 Show answer</button></div>`;
+  return h;
+}
+
+/* ----- matching ----- */
+const COLORS = ['#6a3df0','#d6247a','#0f9d8a','#f2a516'];
+function renderMatch(it, r){
+  r.m ||= {};               // left index -> right index
+  const rightOf = {}; Object.entries(r.m).forEach(([l, rr]) => rightOf[rr] = +l);
+  let h = r.done ? '' : `<div class="hint">Tap a word on the left, then its partner on the right. Tap again to undo.</div>`;
+  h += `<div class="match"><div class="col">` + it.left.map((w, l) => {
+    const has = r.m[l] !== undefined;
+    let c = r.sel === l ? 'sel' : '';
+    if (r.done) c = r.mok?.[l] ? 'ok' : 'bad';
+    return `<button class="mi ${c}" data-l="${l}"><span class="dot" style="background:${has?COLORS[l]:'#d7d2ea'}">${l+1}</span>${w}</button>`;
+  }).join('') + `</div><div class="col">` + it.right.map((w, j) => {
+    const l = rightOf[j], has = l !== undefined;
+    return `<button class="mi" data-r="${j}"><span class="dot" style="background:${has?COLORS[l]:'#d7d2ea'}">${has?l+1:''}</span>${w}</button>`;
+  }).join('') + `</div></div>`;
+  if (!r.done) h += `<div class="actions"><button class="btn check" id="checkBtn" ${Object.keys(r.m).length<it.left.length?'disabled':''}>✔ Check</button><button class="btn show" id="showBtn">👀 Show answer</button></div>`;
+  return h;
+}
+
+/* ----- explanation box ----- */
+function explain(it, r){
+  let res, ans = '';
+  if (r.shown && !r.tried) res = '👀 Here is the answer · هذه هي الإجابة';
+  else res = r.right ? '🎉 Excellent! Correct. · ممتاز، إجابة صحيحة' : '❌ Not quite — look at the answer · ركّز في الإجابة والشرح';
+  if (it.t === 'mc') ans = it.parts.map(p => p.o[p.a]).join(' · ');
+  if (it.t === 'wr') ans = it.show;
+  let why = ltr(it.why);
+  if (it.t === 'match') why = '<ul>' + it.why.map(x => `<li>${x}</li>`).join('') + '</ul>';
+  return `<div class="explain ${r.right||(!r.tried)?'':'badx'}">
+    <div class="res">${res}</div>
+    ${ans ? `<div class="ans">✅ ${ans}</div>` : ''}
+    <div class="why" dir="rtl" lang="ar"><span class="lbl">💡 الشرح</span>${why}</div></div>`;
+}
+
+function finish(r, right){
+  if (!r.done){ r.done = true; r.right = right && !r.shown; }
+  save(); render();
+  if (r.right) confetti();
+}
+
+function bindCard(it, r){
+  const show = $('showBtn');
+  if (show) show.onclick = () => {
+    r.shown = true;
+    if (it.t === 'wr'){ r.v = it.show.split('  /  ')[0].split(' · '); r.ok = it.blanks.map(() => true); }
+    if (it.t === 'match'){ r.m = Object.fromEntries(it.a.map((j, l) => [l, j])); r.mok = it.a.map(() => true); }
+    finish(r, false);
+  };
+  if (it.t === 'mc') document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const n = +b.dataset.p, j = +b.dataset.j;
+    r.p[n] = j; r.tried = true;
+    if (it.parts.every((_, k) => r.p[k] !== undefined)) finish(r, it.parts.every((p, k) => r.p[k] === p.a));
+    else { save(); render(); }
+  });
+  if (it.t === 'wr'){
+    const ins = [...document.querySelectorAll('input.w')];
+    ins.forEach(x => {
+      x.oninput = () => { r.v[+x.dataset.n] = x.value; save(); };
+      x.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); $('checkBtn')?.click(); } e.stopPropagation(); };
+    });
+    if (!r.done && ins[0]) setTimeout(() => ins[0].focus({preventScroll:true}), 50);
+    const ch = $('checkBtn');
+    if (ch) ch.onclick = () => {
+      r.v = ins.map(x => x.value);
+      if (r.v.every(v => !v.trim())) { ins[0].focus(); return; }
+      r.tried = true;
+      r.ok = it.re ? [it.re.test(norm(r.v[0] || ''))] : it.blanks.map((acc, n) => acc.map(norm).includes(norm(r.v[n] || '')));
+      finish(r, r.ok.every(Boolean));
+    };
+  }
+  if (it.t === 'match'){
+    document.querySelectorAll('.mi[data-l]').forEach(b => b.onclick = () => {
+      if (r.done) return; const l = +b.dataset.l;
+      if (r.m[l] !== undefined){ delete r.m[l]; r.sel = undefined; }
+      else r.sel = r.sel === l ? undefined : l;
+      save(); render();
+    });
+    document.querySelectorAll('.mi[data-r]').forEach(b => b.onclick = () => {
+      if (r.done) return; const j = +b.dataset.r;
+      const owner = Object.keys(r.m).find(l => r.m[l] === j);
+      if (owner !== undefined && r.sel === undefined){ delete r.m[owner]; save(); render(); return; }
+      if (r.sel === undefined) return;
+      if (owner !== undefined) delete r.m[owner];
+      r.m[r.sel] = j; r.sel = undefined; save(); render();
+    });
+    const ch = $('checkBtn');
+    if (ch) ch.onclick = () => {
+      r.tried = true;
+      r.mok = it.a.map((j, l) => r.m[l] === j);
+      finish(r, r.mok.every(Boolean));
+    };
+  }
+}
+
+function renderDone(){
+  const L = list(), right = L.filter(x => S.r[x.id]?.right).length;
+  const pct = Math.round(100 * right / L.length);
+  const msg = pct >= 90 ? 'Amazing work, Muhammad! 🏆 ممتاز يا محمد' : pct >= 70 ? 'Very good, Muhammad! 👏 أحسنت يا محمد' : 'Good effort, Muhammad — review the red ones again 💪 راجع الأسئلة الغلط مرة ثانية';
+  const other = (S.u + 1) % UNITS.length;
+  $('card').innerHTML = `<div class="done"><h2>${unit().name} finished!</h2>
+    <div class="big">${right} / ${L.length}</div><p>${msg}</p>
+    <div class="actions" style="justify-content:center;margin-top:20px">
+      <button class="btn check" id="goOther">Go to ${UNITS[other].name} →</button>
+      <button class="btn show" id="again">Practise ${unit().name} again</button></div></div>`;
+  $('goOther').onclick = () => { S.u = other; save(); render(); };
+  $('again').onclick = () => { L.forEach(x => delete S.r[x.id]); S.i[unit().id] = 0; save(); render(); };
+  if (pct >= 70) confetti(80);
+}
+
+function confetti(n = 36){
+  const cs = ['#6a3df0','#d6247a','#0f9d8a','#f2a516','#3b82f6'];
+  for (let i = 0; i < n; i++){
+    const d = document.createElement('div'); d.className = 'confetti';
+    d.style.left = Math.random()*100 + 'vw'; d.style.background = cs[i % cs.length];
+    d.style.animationDelay = Math.random()*.4 + 's'; d.style.animationDuration = 1.2 + Math.random()*1 + 's';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 2800);
+  }
+}
+
+/* ---------- navigation ---------- */
+const go = d => { const U = unit(); S.i[U.id] = Math.max(0, Math.min(list().length, S.i[U.id] + d)); save(); render(); };
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('units').onclick = e => { const b = e.target.closest('[data-u]'); if (b){ S.u = +b.dataset.u; save(); render(); } };
+$('secs').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return;
+  S.i[unit().id] = list().findIndex(x => x.si === +b.dataset.s); save(); render(); };
+$('reset').onclick = () => { if (confirm('Clear all answers and start again?')){ S = {u:S.u, i:Object.fromEntries(UNITS.map(U => [U.id, 0])), r:{}}; save(); render(); } };
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+});
+render();
+</script>
+</body>
+</html>
